@@ -17,10 +17,16 @@ mkdir -p "$APP/Frameworks"
 rm -rf "$APP/Frameworks/Python.framework"
 cp -R "$FW" "$APP/Frameworks/Python.framework"
 
-echo "== 2. 复制 Python 3.13 标准库（含 lib-dynload）"
-STDLIB="$ROOT/vendor/Python.xcframework/ios-arm64/lib-arm64/python3.13"
+echo "== 2. 复制 Python 3.13 标准库 + lib-dynload + sysconfigdata"
+STDLIB="$ROOT/vendor/Python.xcframework/lib/python3.13"
+DYNLOAD="$ROOT/vendor/Python.xcframework/ios-arm64/lib-arm64/python3.13/lib-dynload"
+SYSCFG="$ROOT/vendor/Python.xcframework/ios-arm64/platform-config/arm64-iphoneos/_sysconfigdata__ios_arm64-iphoneos.py"
 rm -rf "$APP/python3.13"
 cp -R "$STDLIB" "$APP/python3.13"
+rm -rf "$APP/python3.13/site-packages"
+mkdir -p "$APP/python3.13/lib-dynload"
+cp "$DYNLOAD"/*.so "$APP/python3.13/lib-dynload/"
+if [ -f "$SYSCFG" ]; then cp "$SYSCFG" "$APP/python3.13/"; fi
 
 echo "== 3. 复制 site-packages"
 rm -rf "$APP/site-packages"

@@ -48,21 +48,20 @@ final class AppModel: ObservableObject {
         loadScripts()
         loadConfig()
         refreshLogs()
-        DispatchQueue.global(qos: .userInitiated).async {
+        DispatchQueue.main.async {
+            // CPython 嵌入初始化放在主线程（释放首屏渲染时间后再启动）
             let ok = PythonRuntime.shared.start()
-            DispatchQueue.main.async {
-                self.pythonOK = ok
-                if ok {
-                    if BridgeServer.shared.port == 0 { _ = BridgeServer.shared.start() }
-                    self.checkCookie(silent: true)
-                } else {
-                    self.showToast("Python 运行时初始化失败: " + PythonRuntime.shared.lastError, long: true)
-                }
-                self.startPolling()
-                self.startScheduleTimer()
-                self.startBootRun()
-                if self.config.keepAliveEnabled { KeepAliveManager.shared.start() }
+            self.pythonOK = ok
+            if ok {
+                if BridgeServer.shared.port == 0 { _ = BridgeServer.shared.start() }
+                self.checkCookie(silent: true)
+            } else {
+                self.showToast("Python 运行时初始化失败: " + PythonRuntime.shared.lastError, long: true)
             }
+            self.startPolling()
+            self.startScheduleTimer()
+            self.startBootRun()
+            if self.config.keepAliveEnabled { KeepAliveManager.shared.start() }
         }
     }
 
