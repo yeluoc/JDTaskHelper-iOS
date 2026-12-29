@@ -134,7 +134,7 @@ final class AppModel: ObservableObject {
                 self.cookieStatus = st
                 if !silent { self.showToast(st.message ?? "检测完成") }
             } else {
-                if !silent { self.showToast("检测返回无法解析") }
+                if !silent { self.showToast("检测异常: " + String(res.prefix(140)), long: true) }
             }
         }
     }
@@ -157,7 +157,7 @@ final class AppModel: ObservableObject {
                 self.showToast("已保存，正在检测 Cookie…")
                 self.checkCookie(silent: true)
             } else {
-                self.showToast("保存失败")
+                self.showToast("保存失败: " + String(res.prefix(140)), long: true)
             }
         }
     }
@@ -204,7 +204,7 @@ final class AppModel: ObservableObject {
                     }
                 } else {
                     DispatchQueue.main.async {
-                        self.showToast("Cookie 合并失败")
+                        self.showToast("Cookie 合并失败: " + String(res.prefix(120)), long: true)
                         completion(false)
                     }
                 }
@@ -284,7 +284,7 @@ final class AppModel: ObservableObject {
                     self.showToast("本轮任务已结束")
                 }
             } else {
-                self.showToast("运行返回无法解析")
+                self.showToast("运行返回异常: " + String(res.prefix(140)), long: true)
             }
             self.busy = false
             UIApplication.shared.isIdleTimerDisabled = false

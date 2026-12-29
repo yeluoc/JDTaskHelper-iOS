@@ -138,13 +138,13 @@ char *jdpy_call(const char *module, const char *function, const char *arg) {
         return out;
     }
 
-    PyObject *fn = PyObject_GetAttrString(mod, function);
+    PyObject *fn = PyObject_GetAttrString(mod, "safe_call");
     Py_DECREF(mod);
     if (!fn || !PyCallable_Check(fn)) {
         PyErr_Clear();
         Py_XDECREF(fn);
         char buf[260];
-        snprintf(buf, sizeof(buf), "attribute %s not callable in %s", function, module);
+        snprintf(buf, sizeof(buf), "safe_call not callable in %s", module);
         out = error_json(buf);
         PyGILState_Release(gil);
         return out;
