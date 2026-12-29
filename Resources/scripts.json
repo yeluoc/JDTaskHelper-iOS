@@ -1,0 +1,218 @@
+[
+  {
+    "file": "jd_aizb.py",
+    "name": "AI装备"
+  },
+  {
+    "file": "jd_beans_7days_new.py",
+    "name": "豆子7天统计"
+  },
+  {
+    "file": "jd_byzl.py",
+    "name": "捕鱼助力"
+  },
+  {
+    "file": "jd_cjmx.py",
+    "name": "超级明星"
+  },
+  {
+    "file": "jd_cjyhl.py",
+    "name": "抽奖赢好礼"
+  },
+  {
+    "file": "jd_cply.py",
+    "name": "测评乐园"
+  },
+  {
+    "file": "jd_fzms.py",
+    "name": "服装美饰"
+  },
+  {
+    "file": "jd_gjbt.py",
+    "name": "国家补贴"
+  },
+  {
+    "file": "jd_hdyx.py",
+    "name": "互动游戏"
+  },
+  {
+    "file": "jd_hlxyj.py",
+    "name": "好礼许愿机"
+  },
+  {
+    "file": "jd_jdfw.py",
+    "name": "京东服务"
+  },
+  {
+    "file": "jd_jdjx.py",
+    "name": "京东惊喜"
+  },
+  {
+    "file": "jd_jdms.py",
+    "name": "京东秒杀"
+  },
+  {
+    "file": "jd_jdpm.py",
+    "name": "京豆拍卖"
+  },
+  {
+    "file": "jd_jdtj.py",
+    "name": "京东特价"
+  },
+  {
+    "file": "jd_jdtjnc.py",
+    "name": "京东特价农场"
+  },
+  {
+    "file": "jd_jdts.py",
+    "name": "京东图书"
+  },
+  {
+    "file": "jd_jdxy.py",
+    "name": "京东校园"
+  },
+  {
+    "file": "jd_jdzjb.py",
+    "name": "家电赚金币"
+  },
+  {
+    "file": "jd_jjg.py",
+    "name": "家居馆"
+  },
+  {
+    "file": "jd_joyyj.py",
+    "name": "JOY游记"
+  },
+  {
+    "file": "jd_jrby.py",
+    "name": "京融捕鱼"
+  },
+  {
+    "file": "jd_jrdl.py",
+    "name": "金融集电量"
+  },
+  {
+    "file": "jd_jrld.py",
+    "name": "金融领豆"
+  },
+  {
+    "file": "jd_jrzd.py",
+    "name": "金融赚京豆"
+  },
+  {
+    "file": "jd_jyzs.py",
+    "name": "交易指数"
+  },
+  {
+    "file": "jd_kbmy.py",
+    "name": "看病买药"
+  },
+  {
+    "file": "jd_kdxg.py",
+    "name": "快递小哥"
+  },
+  {
+    "file": "jd_lgjsh.py",
+    "name": "流感季守护"
+  },
+  {
+    "file": "jd_lqzx.py",
+    "name": "领券中心"
+  },
+  {
+    "file": "jd_lsxd.py",
+    "name": "零散小豆"
+  },
+  {
+    "file": "jd_lxp.py",
+    "name": "礼享派抽奖"
+  },
+  {
+    "file": "jd_mobileFarm.py",
+    "name": "东东农场"
+  },
+  {
+    "file": "jd_nczp.py",
+    "name": "东东农场转盘"
+  },
+  {
+    "file": "jd_nygf.py",
+    "name": "能源工坊"
+  },
+  {
+    "file": "jd_pingjia.py",
+    "name": "自动评价"
+  },
+  {
+    "file": "jd_ppes.py",
+    "name": "拍拍二手自营"
+  },
+  {
+    "file": "jd_qqg.py",
+    "name": "全球购"
+  },
+  {
+    "file": "jd_qyzxld.py",
+    "name": "权益中心领豆"
+  },
+  {
+    "file": "jd_qzqd.py",
+    "name": "圈子签到"
+  },
+  {
+    "file": "jd_rankVote.py",
+    "name": "排行榜做任务"
+  },
+  {
+    "file": "jd_shdt.py",
+    "name": "守护豆田"
+  },
+  {
+    "file": "jd_sjg.py",
+    "name": "手机馆"
+  },
+  {
+    "file": "jd_sjq.py",
+    "name": "手机圈"
+  },
+  {
+    "file": "jd_sytj.py",
+    "name": "收益统计"
+  },
+  {
+    "file": "jd_ttgjd.py",
+    "name": "天天挂京豆"
+  },
+  {
+    "file": "jd_wmjq.py",
+    "name": "外卖抢金券"
+  },
+  {
+    "file": "jd_wyqdzx.py",
+    "name": "网页签到中心"
+  },
+  {
+    "file": "jd_xqmh.py",
+    "name": "新奇盲盒"
+  },
+  {
+    "file": "jd_yhfg.py",
+    "name": "月黑风高"
+  },
+  {
+    "file": "jd_yjwc.py",
+    "name": "一键完成"
+  },
+  {
+    "file": "jd_zddd.py",
+    "name": "种豆得豆"
+  },
+  {
+    "file": "jd_zhf.py",
+    "name": "赚话费"
+  },
+  {
+    "file": "jd_zjd.py",
+    "name": "砸金蛋"
+  }
+]

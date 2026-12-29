@@ -1,0 +1,6 @@
+#ifndef JDTASKHELPER_BRIDGING_HEADER_H
+#define JDTASKHELPER_BRIDGING_HEADER_H
+
+#include "jdpy.h"
+
+#endif
