@@ -159,13 +159,10 @@ def _set_phase_for_script(file, name, index, total):
     _update_state(busy=True, script=file, name=name, index=index, total=total, phase="running")
 
 
-def _run_one(file, cookie, port, extra_json, index, total):
-    _set_phase_for_script(file, index=index, name=file, total=total) if False else None
-    return runner.run_script(file, cookie, port, extra_json)
-
-
 def _precheck_cookie(cookie):
-    """返回 (ok, message)。检测异常（网络错误）时不拦，交给脚本自己跑。"""
+    """返回 (ok, message)。空 Cookie 直接拦下；检测异常（网络错误）不拦，交给脚本自己跑。"""
+    if not str(cookie or "").strip():
+        return False, "未配置 Cookie，请先网页登录抓取或手动粘贴"
     try:
         raw = runner.check_cookie(cookie)
         st = json.loads(raw)
@@ -273,7 +270,25 @@ def fn_start_run(arg):
         if cookie_text_summary(cookie):
             _write_log_line("Cookie：" + cookie_text_summary(cookie))
 
-        if do_check and scripts and not all(s.get("file") in ("jd_sytj.py", "jd_beans_7days_new.py") for s in scripts if isinstance(s, dict)):
+        if scripts and port <= 0:
+            msg = "签名桥端口无效（BridgeServer 未启动），无法运行任务"
+            _write_log_line(msg)
+            _update_state(busy=False, phase="error", message=msg, ended_at=time.time())
+            _close_log()
+            return json.dumps({"ok": False, "error": msg, "log": log_name}, ensure_ascii=False)
+
+        need_cookie = any(
+            str(item.get("file")) not in ("jd_sytj.py", "jd_beans_7days_new.py")
+            for item in scripts if isinstance(item, dict)
+        )
+        if scripts and need_cookie and not str(cookie or "").strip():
+            msg = "未配置 Cookie，请先网页登录抓取或手动粘贴"
+            _write_log_line("Cookie 预检：" + msg)
+            _update_state(busy=False, phase="need_login", message=msg, ended_at=time.time(), log=log_name)
+            _close_log()
+            return json.dumps({"ok": False, "need_login": True, "message": msg, "log": log_name}, ensure_ascii=False)
+
+        if do_check and scripts and need_cookie:
             ok, msg = _precheck_cookie(cookie)
             _write_log_line("Cookie 预检：" + msg)
             if not ok:

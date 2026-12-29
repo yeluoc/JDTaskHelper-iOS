@@ -247,7 +247,12 @@ final class AppModel: ObservableObject {
     }
 
     private func startRun(scripts list: [[String: String]], source: String, title: String, checkCookie: Bool, summary: Bool) {
-        let port = BridgeServer.shared.port != 0 ? BridgeServer.shared.port : BridgeServer.shared.start()
+        var port = BridgeServer.shared.port
+        if port == 0 { port = BridgeServer.shared.start() }
+        guard port != 0 else {
+            showToast("签名桥启动失败（本机 127.0.0.1 端口未就绪），无法运行", long: true)
+            return
+        }
         let extra: [String: Any] = ["JD_REQUEST_GAP": config.requestGap, "JD_PROXY_API": config.proxyApi]
         let arg: [String: Any] = [
             "scripts": list,
@@ -301,17 +306,11 @@ final class AppModel: ObservableObject {
     }
 
     private func handleNeedLogin(reason: String) {
-        if config.autoRefreshCookie && sourceIsInteractive() {
+        if config.autoRefreshCookie {
             loginRequest = LoginRequest(autoGrab: true, waitSec: config.jdWaitSec, reason: reason)
         } else {
             showToast(reason + "（请打开网页登录抓取）", long: true)
         }
-    }
-
-    private var lastSource = ""
-
-    private func sourceIsInteractive() -> Bool {
-        return true
     }
 
     func stopRun() {

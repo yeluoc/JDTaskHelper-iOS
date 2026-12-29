@@ -66,9 +66,9 @@ int jdpy_init(const char *stdlib_dir,
         char dynload[1024];
         snprintf(dynload, sizeof(dynload), "%s/lib-dynload", stdlib_dir);
         config.module_search_paths_set = 1;
-        add_path(&config, sitepkg_dir);
         add_path(&config, stdlib_dir);
         add_path(&config, dynload);
+        add_path(&config, sitepkg_dir);
         add_path(&config, runner_dir);
         add_path(&config, kit_dir);
         PyConfig_SetBytesString(&config, &config.home, stdlib_dir);

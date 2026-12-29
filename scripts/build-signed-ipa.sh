@@ -48,7 +48,7 @@ security delete-keychain "$KEYCHAIN" >/dev/null 2>&1 || true
 security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
 security set-keychain-settings -lut 3600 "$KEYCHAIN"
 security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
-security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"' | xargs -n1 echo | grep -v jd.signing || true)
+security list-keychains -d user -s "$KEYCHAIN"
 echo "$P12_BASE64" | base64 -D -o "$RUNNER_TEMP/cert.p12"
 security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$P12_PASSWORD" -T /usr/bin/codesign -T /usr/bin/security >/dev/null
 security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN" >/dev/null
@@ -87,7 +87,11 @@ done
 sign --entitlements "$RUNNER_TEMP/entitlements.plist" "$APP"
 
 echo "== 8. 校验签名"
-codesign --verify --deep --strict --verbose=2 "$APP" || true
+if ! codesign --verify --deep --strict --verbose=2 "$APP" 2>/tmp/jd_verify.err; then
+  cat /tmp/jd_verify.err || true
+  echo "签名校验失败，终止打包"
+  exit 1
+fi
 codesign -dv "$APP" 2>&1 | sed -n '1,10p' || true
 
 echo "== 9. 打包 IPA"
@@ -98,6 +102,6 @@ OUT="$DIST/${APP_NAME}-v${VERSION}-signed-75AAPE8UQH-${STAMP}.ipa"
 mkdir -p "$DIST" "$RUNNER_TEMP/pkg/Payload"
 rm -rf "${RUNNER_TEMP:?}/pkg/Payload/"*
 cp -R "$APP" "$RUNNER_TEMP/pkg/Payload/"
-(cd "$RUNNER_TEMP/pkg" && zip -qry "$OUT" Payload)
+(cd "$RUNNER_TEMP/pkg" && zip -qryX "$OUT" Payload)
 ls -la "$DIST"
 echo "IPA: $OUT"

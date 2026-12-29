@@ -40,6 +40,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
     private var pendingInitReply: (([String: Any]) -> Void)?
     private var timers: [DispatchSourceTimer] = []
     private var destroyed = false
+    private var lastNavError: String?
 
     private func tpl(_ name: String) -> String {
         if let t = templates[name] { return t }
@@ -199,6 +200,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
         gen += 1
         let myGen = gen
         didFinishLoading = false
+        lastNavError = nil
         let cookie = (env["FARM_COOKIE"] as? String) ?? ""
         setCookies(cookie) { [weak self] in
             guard let self = self, !self.destroyed, self.gen == myGen else { return }
@@ -234,6 +236,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
     private func navFailed(_ error: Error) {
         let e = error as NSError
         if e.domain == NSURLErrorDomain && e.code == NSURLErrorCancelled { return }
+        lastNavError = e.localizedDescription
         if let r = pendingInitReply {
             pendingInitReply = nil
             r(["ready": false, "error": "打开签名页面失败: " + e.localizedDescription])
@@ -340,6 +343,10 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
         }
         timer.resume()
         timers.append(timer)
+        if timers.count > 200 {
+            for t in timers.prefix(100) { t.cancel() }
+            timers.removeFirst(100)
+        }
     }
 
     // MARK: - goto / open / listen / sniff
@@ -352,6 +359,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
         gen += 1
         let myGen = gen
         didFinishLoading = false
+        lastNavError = nil
         wv.load(URLRequest(url: u))
         let deadline = Date().addingTimeInterval(35)
         poll(interval: 0.35, deadline: deadline, condition: { [weak self] in
@@ -364,7 +372,8 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
             reply(["ok": true])
         }, onTimeout: { [weak self] in
             let cur = self?.webView?.url?.absoluteString ?? ""
-            reply(["error": "打开页面超时，当前地址: " + String(cur.prefix(200))])
+            let nav = self?.lastNavError.map { "；加载错误: " + $0 } ?? ""
+            reply(["error": "打开页面超时，当前地址: " + String(cur.prefix(160)) + nav])
         })
     }
 
@@ -376,6 +385,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
         gen += 1
         let myGen = gen
         didFinishLoading = false
+        lastNavError = nil
         wv.load(URLRequest(url: u))
         let started = Date()
         let deadline = Date().addingTimeInterval(15)
@@ -383,9 +393,21 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
             guard let self = self, self.gen == myGen else { return true }
             return self.didFinishLoading || Date().timeIntervalSince(started) > 14.5
         }, onSuccess: { [weak self] in
-            self?.afterDelay(Double(max(0, waitMs)) / 1000.0) { reply(["ok": true]) }
+            self?.afterDelay(Double(max(0, waitMs)) / 1000.0) {
+                if let err = self?.lastNavError, self?.didFinishLoading != true {
+                    reply(["error": "打开页面失败: " + err])
+                } else {
+                    reply(["ok": true])
+                }
+            }
         }, onTimeout: { [weak self] in
-            self?.afterDelay(Double(max(0, waitMs)) / 1000.0) { reply(["ok": true]) }
+            self?.afterDelay(Double(max(0, waitMs)) / 1000.0) {
+                if let err = self?.lastNavError, self?.didFinishLoading != true {
+                    reply(["error": "打开页面失败: " + err])
+                } else {
+                    reply(["ok": true])
+                }
+            }
         })
     }
 
@@ -415,6 +437,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
         gen += 1
         let myGen = gen
         didFinishLoading = false
+        lastNavError = nil
         setCookies(cookie) { [weak self] in
             guard let self = self, !self.destroyed, self.gen == myGen else { return }
             wv.load(URLRequest(url: u))
@@ -452,6 +475,7 @@ final class BridgeWeb: NSObject, WKNavigationDelegate {
         gen += 1
         let myGen = gen
         didFinishLoading = false
+        lastNavError = nil
         setCookies(cookie) { [weak self] in
             guard let self = self, !self.destroyed, self.gen == myGen else { return }
             wv.load(URLRequest(url: u))
